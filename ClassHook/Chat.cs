@@ -16,6 +16,8 @@ namespace PTBnv.ClassHook
     [HarmonyPatch(typeof(Chat))]
     internal class OverrideChat
     {
+        private static bool isRecoveringFromError;
+
         [HarmonyPrefix]
         [HarmonyPatch("Update")]
         static bool UpdatePrefix()
@@ -27,6 +29,25 @@ namespace PTBnv.ClassHook
         [HarmonyPatch("Connect")]
         static bool ConnectPrefix()
         {
+            return isRecoveringFromError;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch("OnError")]
+        static bool OnErrorPrefix(Chat __instance)
+        {
+            isRecoveringFromError = true;
+            try
+            {
+                __instance.Method("antiInit").Invoke(__instance, null);
+                __instance.Method("init").Invoke(__instance, null);
+                __instance.Connect();
+            }
+            finally
+            {
+                isRecoveringFromError = false;
+            }
+
             return false;
         }
     }

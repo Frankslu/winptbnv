@@ -6,6 +6,7 @@ using System.Reflection;
 using System.Xml;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
+using PTBnv.Utils;
 using UnityEngine;
 
 namespace PTBnv.ClassHook
@@ -661,6 +662,14 @@ namespace PTBnv.ClassHook
         private static class LoadingGuard
         {
             public static bool Active;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(nameof(CustomPartManager.SaveSelectNewPart))]
+        private static bool SaveSelectNewPartPrefix()
+        {
+            PluginLogger.LogInfo("Start Saving");
+            return true;
         }
     }
 }
