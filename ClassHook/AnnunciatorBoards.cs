@@ -1,12 +1,12 @@
-﻿using BepInEx;
+﻿using System;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
 using PTBnv.Utils;
-using System;
-using System.IO;
-using System.Linq;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.Scripting;
 
@@ -38,7 +38,6 @@ namespace PTBnv.ClassHook
             return false;
         }
     }
-
 
     [HarmonyPatch]
     internal static class AnnunciatorBoards_DownloadActiveInfo_Patch
@@ -78,6 +77,7 @@ namespace PTBnv.ClassHook
             __instance.transform.parent.parent.gameObject.SetActive(true);
             return false;
         }
+
         [HarmonyPrefix]
         [HarmonyPatch(nameof(AnnunciatorBoards.refreshActiveUI))]
         static bool refreshActiveUIPrefix(AnnunciatorBoards __instance)

@@ -1,11 +1,11 @@
-﻿using BepInEx;
+﻿using System;
+using System.IO;
+using System.Reflection;
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
 using PTBnv.Utils;
-using System;
-using System.IO;
-using System.Reflection;
 using UnityEngine;
 using UnityEngine.Scripting;
 using UnityEngine.UI;
@@ -36,8 +36,11 @@ namespace PTBnv.ClassHook
         static bool Prefix(object __instance, ref bool __result)
         {
             var host = __instance.Field("<>4__this").Get();
-            var __this = host as DownloadLoginInfo
-                ?? throw new ExceptionWithPos("Host is not DownloadLoginInfo: " + host.GetType().FullName);
+            var __this =
+                host as DownloadLoginInfo
+                ?? throw new ExceptionWithPos(
+                    "Host is not DownloadLoginInfo: " + host.GetType().FullName
+                );
 
             var stateField = __instance.Field("<>1__state");
             var currentField = __instance.Field("<>2__current");
@@ -115,7 +118,9 @@ namespace PTBnv.ClassHook
         {
             __instance.password_field.contentType = InputField.ContentType.Standard;
             __instance.password_field.inputType = InputField.InputType.Standard;
-            string jsonContent = File.ReadAllText(Application.persistentDataPath + "/Account/OffLineAccount.json");
+            string jsonContent = File.ReadAllText(
+                Application.persistentDataPath + "/Account/OffLineAccount.json"
+            );
             JObject obj = JObject.Parse(jsonContent);
             string nickname = obj["nickname"].ToString();
             string uid = obj["user_id"].ToString();
@@ -161,7 +166,9 @@ namespace PTBnv.ClassHook
             {
                 if (url.TrimEnd('/').EndsWith("/login", StringComparison.Ordinal))
                 {
-                    string json = File.ReadAllText(Application.persistentDataPath + "/Account/OffLineAccount.json");
+                    string json = File.ReadAllText(
+                        Application.persistentDataPath + "/Account/OffLineAccount.json"
+                    );
                     JObject obj = JObject.Parse(json);
 
                     var window = GameObject.Find("Canvas").transform.Find("Window（login）");
@@ -169,7 +176,10 @@ namespace PTBnv.ClassHook
                     InputField uidField = window.GetChild(3).GetComponent<InputField>();
                     obj["nickname"] = nicknameField.text;
                     obj["user_id"] = uidField.text;
-                    File.WriteAllText(Application.persistentDataPath + "/Account/OffLineAccount.json", obj.ToString());
+                    File.WriteAllText(
+                        Application.persistentDataPath + "/Account/OffLineAccount.json",
+                        obj.ToString()
+                    );
                     __result = obj.ToString();
                     return false;
                 }

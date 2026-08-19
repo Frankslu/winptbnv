@@ -10,7 +10,9 @@ namespace PTBnv.Utils
 {
     internal static class PositionHelper
     {
-        public static string rootPath = Path.GetDirectoryName(System.Reflection.Assembly.GetExecutingAssembly().Location);
+        public static string rootPath = Path.GetDirectoryName(
+            System.Reflection.Assembly.GetExecutingAssembly().Location
+        );
 
         public static string DeleteRootPath(string path)
         {
@@ -21,8 +23,10 @@ namespace PTBnv.Utils
             return path;
         }
 
-        public static (string path, int line) GetPosition([CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
+        public static (string path, int line) GetPosition(
+            [CallerFilePath] string filePath = "",
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
             string fileName = DeleteRootPath(filePath);
             return (fileName, lineNumber);
@@ -31,12 +35,12 @@ namespace PTBnv.Utils
 
     internal class ExceptionWithPos : Exception
     {
-        public ExceptionWithPos(string message,
+        public ExceptionWithPos(
+            string message,
             [CallerFilePath] string filePath = "",
             [CallerLineNumber] int lineNumber = 0,
-            Exception inner = null)
-            : base($"[{filePath}:{lineNumber}] {message}", inner)
-        {
-        }
+            Exception inner = null
+        )
+            : base($"[{filePath}:{lineNumber}] {message}", inner) { }
     }
 }

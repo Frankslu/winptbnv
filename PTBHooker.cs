@@ -1,23 +1,24 @@
-﻿using BepInEx;
+﻿using System;
+using System.Collections;
+using System.IO;
+using System.Reflection;
+using BepInEx;
 using BepInEx.Logging;
 using HarmonyLib;
 using Newtonsoft.Json.Linq;
-using System;
-using System.IO;
-using System.Reflection;
 using UnityEngine;
-using System.Collections;
 
 namespace PTBnv
 {
-    using Utils;
     using ClassHook;
+    using Utils;
+
     [BepInPlugin("frankslu.offline.login", "PTBHooker", "1.0.0")]
     public class PTBHooker : BaseUnityPlugin
     {
         private void Awake()
         {
-            PluginLogger.Initialize(Logger);  // ← 这里的 Logger 是 BepInEx 自带的
+            PluginLogger.Initialize(Logger); // ← 这里的 Logger 是 BepInEx 自带的
 
             // 现在可以使用了
             PluginLogger.LogInfo("插件已启动");
@@ -38,6 +39,7 @@ namespace PTBnv
                 PluginLogger.LogError("Patch init failed: " + e);
             }
         }
+
         private IEnumerator LogObjectsCoroutine()
         {
             while (true)

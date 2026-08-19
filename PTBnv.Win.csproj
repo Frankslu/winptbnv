@@ -10,16 +10,52 @@
 
   <ItemGroup>
     <Reference Include="0Harmony" HintPath="D:\PTBTest\BepInEx\core\0Harmony.dll" Private="false" />
-    <Reference Include="Assembly-CSharp" HintPath="D:\PTBTest\ptb_Data\Managed\Assembly-CSharp.dll" Private="false" />
+    <Reference
+      Include="Assembly-CSharp"
+      HintPath="D:\PTBTest\ptb_Data\Managed\Assembly-CSharp.dll"
+      Private="false"
+    />
     <Reference Include="BepInEx" HintPath="D:\PTBTest\BepInEx\core\BepInEx.dll" Private="false" />
-    <Reference Include="BepInEx.Harmony" HintPath="D:\PTBTest\BepInEx\core\BepInEx.Harmony.dll" Private="false" />
-    <Reference Include="Newtonsoft.Json" HintPath="D:\PTBTest\ptb_Data\Managed\Newtonsoft.Json.dll" Private="false" />
-    <Reference Include="UnityEngine" HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.dll" Private="false" />
-    <Reference Include="UnityEngine.CoreModule" HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.CoreModule.dll" Private="false" />
-    <Reference Include="UnityEngine.PhysicsModule" HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.PhysicsModule.dll" Private="false" />
-    <Reference Include="UnityEngine.UnityWebRequestWWWModule" HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.UnityWebRequestWWWModule.dll" Private="false" />
-    <Reference Include="UnityEngine.ImageConversionModule" HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.ImageConversionModule.dll" Private="false" />
-    <Reference Include="UnityEngine.UI" HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.UI.dll" Private="false" />
+    <Reference
+      Include="BepInEx.Harmony"
+      HintPath="D:\PTBTest\BepInEx\core\BepInEx.Harmony.dll"
+      Private="false"
+    />
+    <Reference
+      Include="Newtonsoft.Json"
+      HintPath="D:\PTBTest\ptb_Data\Managed\Newtonsoft.Json.dll"
+      Private="false"
+    />
+    <Reference
+      Include="UnityEngine"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.dll"
+      Private="false"
+    />
+    <Reference
+      Include="UnityEngine.CoreModule"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.CoreModule.dll"
+      Private="false"
+    />
+    <Reference
+      Include="UnityEngine.PhysicsModule"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.PhysicsModule.dll"
+      Private="false"
+    />
+    <Reference
+      Include="UnityEngine.UnityWebRequestWWWModule"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.UnityWebRequestWWWModule.dll"
+      Private="false"
+    />
+    <Reference
+      Include="UnityEngine.ImageConversionModule"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.ImageConversionModule.dll"
+      Private="false"
+    />
+    <Reference
+      Include="UnityEngine.UI"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.UI.dll"
+      Private="false"
+    />
   </ItemGroup>
 
   <Target Name="DeployPlugin" AfterTargets="Build" Condition="'$(DeployPlugin)' != 'false'">

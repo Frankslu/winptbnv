@@ -1,8 +1,8 @@
-﻿using BepInEx;
-using BepInEx.Logging;
-using System.IO;  // 需要添加这个
+﻿using System.IO; // 需要添加这个
 using System.Runtime.CompilerServices;
 using System.Xml.Serialization.Configuration;
+using BepInEx;
+using BepInEx.Logging;
 
 namespace PTBnv.Utils
 {
@@ -19,36 +19,44 @@ namespace PTBnv.Utils
         }
 
         // 普通日志
-        public static void LogInfo(string message,
+        public static void LogInfo(
+            string message,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
             string fileName = DeleteRootPath(filePath);
             _log.LogInfo($"[{fileName}:{lineNumber}] {message}");
         }
 
         // 错误日志
-        public static void LogError(string message,
+        public static void LogError(
+            string message,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
             string fileName = DeleteRootPath(filePath);
             _log.LogError($"[{fileName}:{lineNumber}] {message}");
         }
 
         // 警告日志
-        public static void LogWarning(string message,
+        public static void LogWarning(
+            string message,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
             string fileName = DeleteRootPath(filePath);
             _log.LogWarning($"[{fileName}:{lineNumber}] {message}");
         }
 
         // 调试日志
-        public static void LogDebug(string message,
+        public static void LogDebug(
+            string message,
             [CallerFilePath] string filePath = "",
-            [CallerLineNumber] int lineNumber = 0)
+            [CallerLineNumber] int lineNumber = 0
+        )
         {
             string fileName = DeleteRootPath(filePath);
             _log.LogDebug($"[{fileName}:{lineNumber}] {message}");

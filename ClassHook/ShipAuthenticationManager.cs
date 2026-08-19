@@ -1,15 +1,14 @@
-﻿using BepInEx;
-using BepInEx.Logging;
-using HarmonyLib;
-using Newtonsoft.Json.Linq;
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
+using BepInEx;
+using BepInEx.Logging;
+using HarmonyLib;
+using Newtonsoft.Json.Linq;
+using PTBnv.Utils;
 using UnityEngine;
 using UnityEngine.Scripting;
-
-using PTBnv.Utils;
 
 namespace PTBnv.ClassHook
 {
@@ -53,6 +52,7 @@ namespace PTBnv.ClassHook
                 throw;
             }
         }
+
         static bool Prefix(object __instance, ref bool __result)
         {
             var stateField = __instance.Field("<>1__state");
@@ -64,15 +64,24 @@ namespace PTBnv.ClassHook
             if (state == 0)
             {
                 var playerInfo = __this.Field("playerInfo").Get<PlayerInfo>();
-                if (!Directory.Exists(Application.persistentDataPath + "/Design" + playerInfo.ID + "/"))
+                if (
+                    !Directory.Exists(
+                        Application.persistentDataPath + "/Design" + playerInfo.ID + "/"
+                    )
+                )
                 {
                     if (Directory.Exists(Application.persistentDataPath + "/Design/"))
                     {
-                        Directory.Move(Application.persistentDataPath + "/Design/", Application.persistentDataPath + "/Design" + playerInfo.ID + "/");
+                        Directory.Move(
+                            Application.persistentDataPath + "/Design/",
+                            Application.persistentDataPath + "/Design" + playerInfo.ID + "/"
+                        );
                     }
                     else
                     {
-                        Directory.CreateDirectory(Application.persistentDataPath + "/Design" + playerInfo.ID + "/");
+                        Directory.CreateDirectory(
+                            Application.persistentDataPath + "/Design" + playerInfo.ID + "/"
+                        );
                     }
                 }
                 __this.GetShipMd5List();
@@ -86,7 +95,6 @@ namespace PTBnv.ClassHook
             return false;
         }
     }
-
 
     [HarmonyPatch]
     internal static class ShipAuthenticationManager_PostEnumerator_Patch
@@ -106,6 +114,7 @@ namespace PTBnv.ClassHook
                 throw;
             }
         }
+
         static bool Prefix(object __instance, ref bool __result)
         {
             var stateField = __instance.Field("<>1__state");
@@ -121,7 +130,10 @@ namespace PTBnv.ClassHook
                 PluginLogger.LogError("URL is null");
                 Environment.Exit(1);
             }
-            else if (url.EndsWith("/design/md5s/create/", StringComparison.Ordinal) || url.EndsWith("/design/device/create/", StringComparison.Ordinal))
+            else if (
+                url.EndsWith("/design/md5s/create/", StringComparison.Ordinal)
+                || url.EndsWith("/design/device/create/", StringComparison.Ordinal)
+            )
             {
                 if (state == 0)
                 {
