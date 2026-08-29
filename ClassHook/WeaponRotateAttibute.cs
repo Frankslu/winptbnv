@@ -17,6 +17,11 @@ namespace PTBnv.ClassHook
     // [HarmonyPatch(typeof(WeaponRotateAttibute))]
     // internal class OverrideWeaponRotateAttibute
     // {
+    //     [HarmonyPatch(nameof(BlukDeleteTools.AcceptDelete))]
+    // }
+    // [HarmonyPatch(typeof(WeaponRotateAttibute))]
+    // internal class OverrideWeaponRotateAttibute
+    // {
     //    [HarmonyPrefix]
     //    [HarmonyPatch(nameof(WeaponRotateAttibute.Start))]
     //    static bool StartPrefix(WeaponRotateAttibute __instance)

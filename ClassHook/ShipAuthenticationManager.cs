@@ -29,7 +29,7 @@ namespace PTBnv.ClassHook
         [HarmonyPatch(nameof(ShipAuthenticationManager.checkXMLCopyright))]
         static bool checkXMLCopyrightPrefix(ShipAuthenticationManager __instance, ref bool __result)
         {
-            __result = true;
+            __result = false;
             return false;
         }
     }
@@ -128,7 +128,7 @@ namespace PTBnv.ClassHook
             if (string.IsNullOrEmpty(url))
             {
                 PluginLogger.LogError("URL is null");
-                Environment.Exit(1);
+                throw new ExceptionWithPos("URL is null");
             }
             else if (
                 url.EndsWith("/design/md5s/create/", StringComparison.Ordinal)
@@ -148,7 +148,7 @@ namespace PTBnv.ClassHook
             else
             {
                 PluginLogger.LogError($"Unexpected URL: {url}");
-                Environment.Exit(1);
+                throw new ExceptionWithPos($"Unexpected URL: {url}");
             }
             return false;
         }

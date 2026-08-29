@@ -98,6 +98,7 @@ namespace PTBnv.ClassHook
                     Directory.CreateDirectory(thumbnailDirectory);
                     File.Copy(sourceThumbnail, destinationThumbnail, true);
                 }
+                Debug.LogError($"舰船 {buildShipName} 已经造好");
             }
 
             __instance.gameObject.SetActive(false);

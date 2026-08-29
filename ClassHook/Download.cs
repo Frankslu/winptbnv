@@ -31,6 +31,7 @@ namespace PTBnv.ClassHook
 
         private static IEnumerator DownloadIEnumeratorLocal(DownloadLoginInfo instance)
         {
+            PluginLogger.LogInfo("Starting DownloadLoginInfoPatch.DownloadIEnumeratorLocal");
             DateTime now = DateTime.Now;
             instance.WeatherAndClock.nowyear = now.Year;
             instance.WeatherAndClock.nowmounth = now.Month;
@@ -54,15 +55,18 @@ namespace PTBnv.ClassHook
 
             instance.PlayerInfo.adTest = false;
             if (File.Exists(GetOfflineAccountPath()))
+            {
                 instance.StartCoroutine(instance.AutoCheckLogin());
+                instance.LoginProgress = 1f;
+                yield return instance.StartCoroutine(instance.WaitForLoading());
+            }
             else
             {
+                instance.LoginProgress = 1f;
+                yield return instance.StartCoroutine(instance.WaitForLoading());
                 CreateOfflineAccountFile();
                 instance.LoginWindow.SetActive(true);
             }
-
-            instance.LoginProgress = 1f;
-            yield return instance.StartCoroutine(instance.WaitForLoading());
 
             yield return new WaitForSecondsRealtime(0.5f);
             instance.ContentText.text = instance.ILM.content[24];
@@ -76,20 +80,8 @@ namespace PTBnv.ClassHook
         [HarmonyPatch("Start")]
         static void StartPostfix(DownloadLoginInfo __instance)
         {
-            if (!File.Exists(GetOfflineAccountPath()))
-                return;
-
             __instance.password_field.contentType = InputField.ContentType.Standard;
             __instance.password_field.inputType = InputField.InputType.Standard;
-            string jsonContent = File.ReadAllText(
-                Application.persistentDataPath + "/Account/OffLineAccount.json"
-            );
-            JObject obj = JObject.Parse(jsonContent);
-            string nickname = obj["nickname"].ToString();
-            string uid = obj["user_id"].ToString();
-            //__instance.name_field.text = nickname;
-            //__instance.password_field.text = uid;
-
             var window = GameObject.Find("Canvas").transform.Find("Window（login）");
             Text accountText = window.GetChild(2).GetComponent<Text>();
             UnityEngine.Object.Destroy(accountText.GetComponent<InternationalLanguageText>());
@@ -98,16 +90,20 @@ namespace PTBnv.ClassHook
             UnityEngine.Object.Destroy(pswdText.GetComponent<InternationalLanguageText>());
             pswdText.text = "UID";
 
-            InputField nicknameField = window.GetChild(1).GetComponent<InputField>();
-            InputField uidField = window.GetChild(3).GetComponent<InputField>();
-            nicknameField.text = nickname;
-            uidField.text = uid;
+            if (File.Exists(GetOfflineAccountPath()))
+            {
+                JObject obj = JObject.Parse(File.ReadAllText(GetOfflineAccountPath()));
+                InputField nicknameField = window.GetChild(1).GetComponent<InputField>();
+                InputField uidField = window.GetChild(3).GetComponent<InputField>();
+                nicknameField.text = obj["nickname"].ToString();
+                uidField.text = obj["user_id"].ToString();
+            }
 
             Text versionText = GameObject
                 .Find("Canvas")
                 .transform.Find("VersionText")
                 .GetComponent<Text>();
-            versionText.text = "Beta1.260725";
+            versionText.text = "Lemon.260823";
 
             Transform canvas = GameObject.Find("Canvas")?.transform;
             Transform ADwindow = canvas?.Find("Window(AdvancedTestVersion)");
@@ -116,7 +112,8 @@ namespace PTBnv.ClassHook
 
             RemoveInternationalLanguageTexts(errorTitleText);
             RemoveInternationalLanguageTexts(buttonText);
-            errorTitleText.text = "您的密码错误";
+            errorTitleText.text =
+                "您的昵称或 uid 填写错误。昵称不能为空，uid不能为空且必须为十进制数字";
             buttonText.text = "返回修改";
         }
 
@@ -165,7 +162,9 @@ namespace PTBnv.ClassHook
                     InputField uidField = window.GetChild(3).GetComponent<InputField>();
                     string nickname = nicknameField.text ?? "";
                     string userId = uidField.text ?? "";
-                    bool validUserId = userId.Length > 0 && userId.All(char.IsDigit);
+                    bool validUserId =
+                        userId.Length > 0
+                        && userId.All(character => character >= '0' && character <= '9');
                     if (string.IsNullOrWhiteSpace(nickname) || !validUserId)
                     {
                         obj["status"] = "Error";
@@ -200,8 +199,8 @@ namespace PTBnv.ClassHook
             JObject account = new JObject
             {
                 ["status"] = "Success",
-                ["user_id"] = "3",
-                ["nickname"] = "NoBody",
+                ["user_id"] = "",
+                ["nickname"] = "",
                 ["img"] = "0",
                 ["fleetAuth"] = "1",
                 ["ttl"] = "9999999999",
@@ -243,13 +242,7 @@ namespace PTBnv.ClassHook
 
         private static IEnumerator AutoCheckLoginLocal(DownloadLoginInfo instance)
         {
-            Dictionary<string, string> dictionary = new Dictionary<string, string>
-            {
-                ["user"] = instance.name_field.text,
-                ["password"] = instance.password_field.text,
-                ["version"] = instance.nowVersion,
-                ["device"] = SystemInfo.deviceUniqueIdentifier,
-            };
+            Dictionary<string, string> dictionary = new Dictionary<string, string>();
             string result = DownloadLoginInfo.Post(instance.LoginURL, dictionary);
             JObject account = JObject.Parse(result);
             string status = account["status"].ToString();
@@ -262,59 +255,17 @@ namespace PTBnv.ClassHook
                 string error = account["Error"].ToString();
                 if (error == "PasswordWrong")
                 {
-                    PluginLogger.LogInfo("Error!");
                     instance.FixButton.SetActive(true);
                     instance.LogOutButton.SetActive(true);
                     instance.LoginWindow.SetActive(false);
                     instance.ErrorAdvancedTest.SetActive(true);
                     instance.LoadingDone();
                 }
-                else if (error == "UserNotExist")
-                {
-                    instance.Logo.SetActive(false);
-                    instance.RegisterWindow.SetActive(true);
-                    instance.LoadingDone();
-                }
-                else if (error == "TimeOut")
-                {
-                    instance.LoginWindow.SetActive(false);
-                    instance.ErrorTime.SetActive(true);
-                }
-                else if (error == "BannedUser")
-                {
-                    instance.LoginWindow.SetActive(true);
-                }
-                else if (error == "RealTimeOut")
-                {
-                    instance.LoginWindow.SetActive(false);
-                    instance.ErrorRealTime.SetActive(true);
-                }
             }
             else if (status == "Success")
             {
-                string identity = account["identity"].ToString();
-                bool isTest = account["is_test"].ToString() != "False";
-                if (identity == "activated" || identity == "inactivated")
-                {
-                    if (instance.AdvancedTestVersion)
-                    {
-                        if (isTest || account["fleetId"].ToString() == "1")
-                            instance.ReadLoginInfo(account, true);
-                        else
-                            instance.LoginWindow.SetActive(true);
-
-                        instance.PlayerInfo.adTest = true;
-                    }
-                    else
-                    {
-                        if (isTest)
-                            instance.LoginWindow.SetActive(true);
-                        else
-                            instance.ReadLoginInfo(account, true);
-
-                        instance.PlayerInfo.adTest = false;
-                    }
-                }
+                instance.ReadLoginInfo(account, true);
+                instance.PlayerInfo.adTest = false;
             }
             else
             {
@@ -330,6 +281,35 @@ namespace PTBnv.ClassHook
         )
         {
             __result = AutoCheckLoginLocal(__instance);
+            return false;
+        }
+
+        [HarmonyPrefix]
+        [HarmonyPatch(nameof(DownloadLoginInfo.CheckLogin))]
+        private static bool CheckLoginPrefix(DownloadLoginInfo __instance)
+        {
+            string result = DownloadLoginInfo.Post(
+                __instance.LoginURL,
+                new Dictionary<string, string>()
+            );
+            JObject account = JObject.Parse(result);
+            string status = account["status"].ToString();
+
+            if (status == "Error" && account["Error"].ToString() == "PasswordWrong")
+            {
+                __instance.LoginWindow.SetActive(false);
+                __instance.ErrorAdvancedTest.SetActive(true);
+                return false;
+            }
+
+            if (status == "Success")
+            {
+                __instance.ReadLoginInfo(account, false);
+                __instance.PlayerInfo.adTest = false;
+                return false;
+            }
+
+            Debug.LogError("出现未知登录错误，其包内容为" + result);
             return false;
         }
     }

@@ -1,42 +1,116 @@
-﻿using System;
-using System.IO;
-using System.Reflection;
-using BepInEx;
-using BepInEx.Logging;
+using System;
+using System.Collections.Generic;
 using HarmonyLib;
-using Newtonsoft.Json.Linq;
 using PTBnv.Utils;
 using UnityEngine;
-using UnityEngine.Scripting;
-using UnityEngine.UI;
 
 namespace PTBnv.ClassHook
 {
     [HarmonyPatch(typeof(Floater_Parent))]
-    internal class OverrideFloater_Parent
+    internal static class OverrideFloater_Parent
     {
-        [HarmonyPrefix]
+        [HarmonyPostfix]
         [HarmonyPatch(nameof(Floater_Parent.CalculateTheBasicParameters))]
-        static bool CalculateTheBasicParametersPrefix(Floater_Parent __instance)
+        private static void CalculateTheBasicParametersPostfix(Floater_Parent __instance)
         {
-            PluginLogger.LogInfo("TODO: OverrideFloater_Parent.CalculateTheBasicParametersPrefix");
-            return true;
+            if (__instance.massCloud != null)
+            {
+                foreach (Floater_Parent.massBall massBall in __instance.massCloud)
+                {
+                    Vector3 position = massBall.pos;
+                    massBall.pos = new Vector3(
+                        (float)Math.Round(position.x, 1),
+                        (float)Math.Round(position.y, 1),
+                        (float)Math.Round(position.z, 1)
+                    );
+                }
+            }
+
+            if (__instance.CAs == null)
+            {
+                return;
+            }
+
+            foreach (ChimneyAttributes chimney in __instance.CAs)
+            {
+                if (chimney != null)
+                {
+                    chimney.battle_Overlap = false;
+                }
+            }
         }
 
         [HarmonyPrefix]
         [HarmonyPatch(nameof(Floater_Parent.refreshFloatCurve))]
-        static bool refreshFloatCurvePrefix(Floater_Parent __instance)
+        private static void RefreshFloatCurvePrefix(
+            Floater_Parent __instance,
+            out RefreshFloatCurveState __state
+        )
         {
-            PluginLogger.LogInfo("TODO: OverrideFloater_Parent.refreshFloatCurvePrefix");
-            return true;
+            __state = new RefreshFloatCurveState();
+
+            if (__instance.CAs == null)
+            {
+                return;
+            }
+
+            foreach (ChimneyAttributes chimney in __instance.CAs)
+            {
+                if (chimney == null)
+                {
+                    continue;
+                }
+
+                __state.Chimneys.Add(
+                    new ChimneyState
+                    {
+                        Chimney = chimney,
+                        AboveWater = chimney.battle_AboveWater,
+                        RightDirection = chimney.battle_rightDirection,
+                        Overlap = chimney.battle_Overlap,
+                        WrongShaft = chimney.battle_WrongShaft,
+                    }
+                );
+                chimney.battle_AboveWater = true;
+                chimney.battle_rightDirection = true;
+                chimney.battle_Overlap = false;
+                chimney.battle_WrongShaft = false;
+            }
         }
 
-        [HarmonyPrefix]
-        [HarmonyPatch(nameof(Floater_Parent.newDamage))]
-        static bool newDamagePrefix(Floater_Parent __instance)
+        [HarmonyPostfix]
+        [HarmonyPatch(nameof(Floater_Parent.refreshFloatCurve))]
+        private static void RefreshFloatCurvePostfix(
+            Floater_Parent __instance,
+            RefreshFloatCurveState __state
+        )
         {
-            PluginLogger.LogInfo("TODO: OverrideFloater_Parent.newDamagePrefix");
-            return true;
+            foreach (ChimneyState state in __state.Chimneys)
+            {
+                if (state.Chimney == null)
+                {
+                    continue;
+                }
+
+                state.Chimney.battle_AboveWater = state.AboveWater;
+                state.Chimney.battle_rightDirection = state.RightDirection;
+                state.Chimney.battle_Overlap = state.Overlap;
+                state.Chimney.battle_WrongShaft = state.WrongShaft;
+            }
+        }
+
+        private sealed class RefreshFloatCurveState
+        {
+            internal readonly List<ChimneyState> Chimneys = new List<ChimneyState>();
+        }
+
+        private struct ChimneyState
+        {
+            internal ChimneyAttributes Chimney;
+            internal bool AboveWater;
+            internal bool RightDirection;
+            internal bool Overlap;
+            internal bool WrongShaft;
         }
     }
 }

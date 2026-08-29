@@ -28,12 +28,12 @@ namespace PTBnv.ClassHook
                     ).TotalSeconds;
                     for (int i = 0; i < __instance.Models.Length; i++)
                     {
-                        __instance.PlantStates[i] = "empty";
+                        __instance.PlantStates[i] = i == 0 ? "Waiting" : "Lock";
                         __instance.StartTime[i] = 0.0;
                         __instance.EndTime[i] = 0.0;
                         __instance.ShipName[i] = "";
                     }
-                    //__instance.RefreshShipPlantListInMainCanvas();
+                    __instance.RefreshShipPlantListInMainCanvas();
                     __instance.OpenShipPlantPanel();
                 }
             }

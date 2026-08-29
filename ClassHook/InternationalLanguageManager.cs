@@ -20,9 +20,17 @@ namespace PTBnv.ClassHook
         [HarmonyPatch(nameof(InternationalLanguageManager.LeadinLanguage))]
         static bool LeadinLanguagePrefix(InternationalLanguageManager __instance)
         {
-            string[] array = (
-                Resources.Load("InternationalLanguageLibrary", typeof(TextAsset)) as TextAsset
-            ).text.Split(new char[] { "\r"[0] });
+            TextAsset library =
+                Resources.Load("InternationalLanguageLibrary", typeof(TextAsset)) as TextAsset;
+            if (library == null)
+            {
+                PluginLogger.LogWarning(
+                    "InternationalLanguageLibrary was not found; using the game's default language loader."
+                );
+                return true;
+            }
+
+            string[] array = library.text.Split(new char[] { "\r"[0] });
             for (int i = 1; i < array.Length; i++)
             {
                 if (array[i].Contains(","))

@@ -70,8 +70,7 @@ namespace PTBnv.ClassHook
 
             if (string.IsNullOrEmpty(url))
             {
-                PluginLogger.LogError("URL is null");
-                Environment.Exit(1);
+                throw new ExceptionWithPos("URL is null");
             }
             else if (url.TrimEnd('/').EndsWith("/task/query", StringComparison.Ordinal))
             {
@@ -106,8 +105,7 @@ namespace PTBnv.ClassHook
             }
             else
             {
-                PluginLogger.LogError("Unknown URL");
-                Environment.Exit(1);
+                throw new ExceptionWithPos($"Unknown URL: {url}");
             }
 
             return false;

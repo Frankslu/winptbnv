@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Reflection;
 using BepInEx;
@@ -19,15 +20,31 @@ namespace PTBnv.ClassHook
         [HarmonyPatch(nameof(EditorShipUIDrag.LoadShip))]
         static bool LoadShipPrefix(EditorShipUIDrag __instance)
         {
-            string text =
-                Application.persistentDataPath
-                + "/Ship/"
-                + __instance.gameObject.GetComponentInChildren<Text>().text
-                + ".xml";
-            __instance.manager.enableShip.Add(__instance.GetMd5(File.ReadAllBytes(text)));
-            __instance
-                .manager.playerInfo.GetComponent<ShipAuthenticationManager>()
-                .ShipMD5s.Add(__instance.GetMd5(File.ReadAllBytes(text)));
+            string shipName = __instance.gameObject.GetComponentInChildren<Text>().text;
+            bool designMode = __instance.manager.editorShipOrDesign == "design";
+            string directory = designMode
+                ? Path.Combine(
+                    Application.persistentDataPath,
+                    "Design" + __instance.manager.playerInfo.ID
+                )
+                : Path.Combine(Application.persistentDataPath, "Ship");
+            string path = Path.Combine(directory, shipName + ".xml");
+            string md5 = __instance.GetMd5(File.ReadAllBytes(path));
+
+            if (designMode)
+            {
+                List<string> shipMd5s = __instance
+                    .manager.playerInfo.GetComponent<ShipAuthenticationManager>()
+                    .ShipMD5s;
+                if (!shipMd5s.Contains(md5))
+                {
+                    shipMd5s.Add(md5);
+                }
+            }
+            else if (!__instance.manager.enableShip.Contains(md5))
+            {
+                __instance.manager.enableShip.Add(md5);
+            }
             return true;
         }
     }

@@ -101,8 +101,7 @@ namespace PTBnv.ClassHook
             var url = __instance.Field("url").Get<string>();
             if (string.IsNullOrEmpty(url))
             {
-                PluginLogger.LogError("URL is null");
-                Environment.Exit(1);
+                throw new ExceptionWithPos("URL is null");
             }
             else if (url.EndsWith("/upload/check/", StringComparison.Ordinal))
             {
@@ -143,8 +142,7 @@ namespace PTBnv.ClassHook
             }
             else
             {
-                PluginLogger.LogError($"Unexpected URL: {url}");
-                Environment.Exit(1);
+                throw new ExceptionWithPos($"Unexpected URL: {url}");
             }
 
             return false;

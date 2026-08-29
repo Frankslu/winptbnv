@@ -40,6 +40,10 @@ namespace PTBnv.ClassHook
                 };
                 __result = JsonConvert.SerializeObject(jobject);
             }
+            else
+            {
+                var a = (JObject)JsonConvert.DeserializeObject("");
+            }
             return false;
         }
     }
