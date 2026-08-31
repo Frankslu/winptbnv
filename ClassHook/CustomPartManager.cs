@@ -253,21 +253,7 @@ namespace PTBnv.ClassHook
 
         public static string NormalizeQuery(string query)
         {
-            if (string.IsNullOrEmpty(query))
-            {
-                return "";
-            }
-            return query
-                .Replace(",", "")
-                .Replace("，", "")
-                .Replace("。", "")
-                .Replace(".", "")
-                .Replace("|", "")
-                .Replace("&", "")
-                .Replace("的", "")
-                .Replace("Ship", "")
-                .Replace("ship", "")
-                .Trim();
+            return (query ?? "").Trim();
         }
 
         public static string SetPrivate(string id, bool value)
@@ -579,10 +565,13 @@ namespace PTBnv.ClassHook
             float batchStartedAt = Time.realtimeSinceStartup;
             bool self = string.Equals(type, "Self", StringComparison.OrdinalIgnoreCase);
             bool queryMode = string.Equals(type, "Query", StringComparison.OrdinalIgnoreCase);
-            string rawQuery = instance.QueryPartInputField.text;
-            bool shipQuery =
-                queryMode && rawQuery.IndexOf("Ship", StringComparison.OrdinalIgnoreCase) >= 0;
+            string rawQuery = instance.QueryPartInputField.text ?? "";
             string query = LocalCustomPartStore.NormalizeQuery(rawQuery);
+            bool includeShips = queryMode && query.StartsWith("Ship", StringComparison.Ordinal);
+            string shipQuery =
+                includeShips && query.StartsWith("Ship ", StringComparison.Ordinal)
+                    ? query.Substring("Ship ".Length).Trim()
+                    : "";
 
             foreach (
                 string file in Directory.EnumerateFiles(
@@ -609,19 +598,12 @@ namespace PTBnv.ClassHook
                         StringComparison.OrdinalIgnoreCase
                     )
                     && LocalCustomPartStore.TryReadInfo(file, out info)
-                    && info.Ship == shipQuery
                     && (self || !info.Private)
                     && (
                         !self
                         || string.Equals(info.Uid, instance.PlayerInfo.ID, StringComparison.Ordinal)
                     )
-                    && (
-                        !queryMode
-                        || string.IsNullOrEmpty(query)
-                        || info.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
-                        || info.Designer.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
-                        || info.Uid.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
-                    )
+                    && IsListItemMatch(info, queryMode, includeShips, query, shipQuery)
                 )
                 {
                     GameObject model = UnityEngine.Object.Instantiate(
@@ -648,6 +630,31 @@ namespace PTBnv.ClassHook
                     batchStartedAt = Time.realtimeSinceStartup;
                 }
             }
+        }
+
+        private static bool IsListItemMatch(
+            LocalCustomPartStore.PartInfo info,
+            bool queryMode,
+            bool includeShips,
+            string partQuery,
+            string shipQuery
+        )
+        {
+            if (!info.Ship)
+            {
+                return !queryMode || IsSearchMatch(info, partQuery);
+            }
+
+            return includeShips
+                && (string.IsNullOrEmpty(shipQuery) || IsSearchMatch(info, shipQuery));
+        }
+
+        private static bool IsSearchMatch(LocalCustomPartStore.PartInfo info, string query)
+        {
+            return string.IsNullOrEmpty(query)
+                || info.Name.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                || info.Designer.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0
+                || info.Uid.IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         [HarmonyPrefix]
