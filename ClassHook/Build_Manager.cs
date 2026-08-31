@@ -214,41 +214,35 @@ namespace PTBnv.ClassHook
                     __instance.AirfixAuthorizatio = true;
                 }
                 __instance.PartCountTips.text = string.Concat(
-                    new string[]
-                    {
-                        __instance.ILM.content[625],
-                        "\n",
-                        __instance.ILM.content[626],
-                        "\n",
-                        __instance.ILM.content[627],
-                        "\n",
-                        __instance
-                            .ILM.content[628]
-                            .Replace(
-                                "[partCount]",
-                                (__instance.playerInfo.shipyardLevel * 100 + 1400).ToString()
-                            ),
-                        "\n",
-                        __instance.ILM.content[1061],
-                    }
+                    __instance.ILM.content[625],
+                    "\n",
+                    __instance.ILM.content[626],
+                    "\n",
+                    __instance.ILM.content[627],
+                    "\n",
+                    __instance
+                        .ILM.content[628]
+                        .Replace(
+                            "[partCount]",
+                            (__instance.playerInfo.shipyardLevel * 100 + 1400).ToString()
+                        ),
+                    "\n",
+                    __instance.ILM.content[1061]
                 );
                 __instance.GetTechTree();
             }
             else
             {
                 __instance.PartCountTips.text = string.Concat(
-                    new string[]
-                    {
-                        __instance.ILM.content[625],
-                        "\n",
-                        __instance.ILM.content[626],
-                        "\n",
-                        __instance.ILM.content[627],
-                        "\n",
-                        __instance.ILM.content[628].Replace("[partCount]", "1500"),
-                        "\n",
-                        __instance.ILM.content[1061],
-                    }
+                    __instance.ILM.content[625],
+                    "\n",
+                    __instance.ILM.content[626],
+                    "\n",
+                    __instance.ILM.content[627],
+                    "\n",
+                    __instance.ILM.content[628].Replace("[partCount]", "1500"),
+                    "\n",
+                    __instance.ILM.content[1061]
                 );
                 __instance.weaponAuthorizatio = new List<string>();
             }

@@ -37,6 +37,11 @@
       Private="false"
     />
     <Reference
+      Include="UnityEngine.TextRenderingModule"
+      HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.TextRenderingModule.dll"
+      Private="false"
+    />
+    <Reference
       Include="UnityEngine.PhysicsModule"
       HintPath="D:\PTBTest\ptb_Data\Managed\UnityEngine.PhysicsModule.dll"
       Private="false"

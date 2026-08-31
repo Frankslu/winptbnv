@@ -36,29 +36,23 @@ namespace PTBnv.ClassHook
                     xmlDocument.LoadXml(@object.ToString());
                     xmlDocument.Save(
                         string.Concat(
-                            new string[]
-                            {
-                                Application.persistentDataPath,
-                                "/Design",
-                                ___playerinfo.ID,
-                                "/",
-                                @object.name,
-                                ".xml",
-                            }
+                            Application.persistentDataPath,
+                            "/Design",
+                            ___playerinfo.ID,
+                            "/",
+                            @object.name,
+                            ".xml"
                         )
                     );
                 }
                 foreach (FileInfo fileInfo in new DirectoryInfo(path).GetFiles())
                 {
                     string filename = string.Concat(
-                        new string[]
-                        {
-                            Application.persistentDataPath,
-                            "/Design",
-                            ___playerinfo.ID,
-                            "/",
-                            fileInfo.Name,
-                        }
+                        Application.persistentDataPath,
+                        "/Design",
+                        ___playerinfo.ID,
+                        "/",
+                        fileInfo.Name
                     );
                     XmlDocument xmlDocument2 = new XmlDocument();
                     xmlDocument2.Load(filename);

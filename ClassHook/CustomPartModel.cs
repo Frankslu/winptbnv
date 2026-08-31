@@ -9,6 +9,47 @@ namespace PTBnv.ClassHook
     internal static class OverrideCustomPartModel
     {
         [HarmonyPrefix]
+        [HarmonyPatch(nameof(CustomPartModel.OnClick))]
+        private static bool OnClickPrefix(
+            CustomPartModel __instance,
+            ref CustomPartManager ___manager,
+            ref Build_Manager ___buildManager
+        )
+        {
+            if (___buildManager == null)
+            {
+                ___buildManager = GameObject.Find("BuildManager").GetComponent<Build_Manager>();
+            }
+            if (___manager == null)
+            {
+                ___manager = ___buildManager.GetComponent<CustomPartManager>();
+            }
+            if (___manager.selfEditMode)
+            {
+                foreach (object obj in ___manager.CustomPartModelParent)
+                {
+                    ((Transform)obj).Find("Select").gameObject.SetActive(false);
+                }
+                __instance.transform.Find("Select").gameObject.SetActive(true);
+                ___manager.selectModeinEditMode = __instance;
+                // ___manager.SelfPartEditPanel.Find("Delete(public)").gameObject.SetActive(!__instance.PartPrivate);
+                ___manager.SelfPartEditPanel.Find("Delete(private)").gameObject.SetActive(true);
+                ___manager
+                    .SelfPartEditPanel.Find("Change(ToPrivare)")
+                    .gameObject.SetActive(!__instance.PartPrivate);
+                ___manager
+                    .SelfPartEditPanel.Find("Change(ToPublic)")
+                    .gameObject.SetActive(__instance.PartPrivate);
+                return false;
+            }
+            ___manager.LoadCustomPart(__instance.PartID);
+            ___manager.selectPartIsPrivatePart = __instance.PartPrivate;
+            ___buildManager.GetComponent<Build_Manager>().SwitchResolution(true);
+            Camera.main.GetComponent<Builder_Camera>().changeOnlyCamera();
+            return false;
+        }
+
+        [HarmonyPrefix]
         [HarmonyPatch("InitialiseIEnumerator")]
         private static bool InitialiseIEnumeratorPrefix(
             CustomPartModel __instance,
